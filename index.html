@@ -1,10 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
-    <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>网易云音乐-云盘匹配工具</title>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101014" />
+    <meta name="description" content="网易云音乐云盘匹配工具：把云盘里的音乐文件和歌曲对上号。" />
+    <title>云盘匹配 · 网易云音乐</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #101014;
+      }
+      html[data-theme="light"],
+      html[data-theme="light"] body {
+        background: #ffffff;
+      }
+    </style>
+    <script>
+      try {
+        var raw = localStorage.getItem("ncm-prefs");
+        if (raw && JSON.parse(raw).theme === "light") {
+          document.documentElement.dataset.theme = "light";
+          var s = document.querySelector('meta[name="color-scheme"]');
+          var t = document.querySelector('meta[name="theme-color"]');
+          if (s) s.setAttribute("content", "light");
+          if (t) t.setAttribute("content", "#f5f6f8");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

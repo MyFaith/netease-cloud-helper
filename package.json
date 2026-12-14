@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite",
+    "dev:api": "node scripts/dev.mjs --api-only",
+    "start": "node server.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -12,7 +15,6 @@
     "@vicons/ionicons5": "^0.12.0",
     "axios": "^1.5.0",
     "dayjs": "^1.11.9",
-    "naive-ui": "^2.34.4",
     "pinia": "^2.1.6",
     "pinia-plugin-persistedstate": "^3.2.0",
     "sass": "^1.67.0",
