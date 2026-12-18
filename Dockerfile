@@ -34,10 +34,12 @@ ENV NODE_ENV=production \
     PORT=4000 \
     PYTHON_BIN=python3
 
-# 安装 Python、ffmpeg 与 musicdl（Debian slim 可直接复用 manylinux 预编译轮子）
+# 安装 Python 与 musicdl（Debian slim 可直接复用 manylinux 预编译轮子，安装后移除 pip 减小体积）
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 python3-pip ffmpeg ca-certificates \
+ && apt-get install -y --no-install-recommends python3 ca-certificates \
+ && apt-get install -y --no-install-recommends python3-pip \
  && pip3 install --no-cache-dir --break-system-packages -i "$PIP_INDEX_URL" musicdl \
+ && apt-get purge -y --auto-remove python3-pip \
  && rm -rf /var/lib/apt/lists/* /root/.cache/pip
 
 # 接口服务随镜像一起装好，启动时由 server.mjs 挂到 /api/netease
