@@ -1,10 +1,10 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
  * 开发环境启动脚本：一条命令同时拉起接口服务和页面
  *
- *   pnpm dev              接口服务 + 页面
- *   pnpm dev:web          只起页面（接口按 VITE_API_TARGET 找）
- *   pnpm dev:api          只起接口服务
+ *   bun run dev              接口服务 + 页面
+ *   bun run dev:web          只起页面（接口按 VITE_API_TARGET 找）
+ *   bun run dev:api          只起接口服务
  *
  * 可选参数：
  *   --port <n>       页面端口（默认交给 vite 自己挑）
@@ -12,7 +12,7 @@
  *
  * 行为约定：
  *   - 端口上已经跑着接口服务时直接复用，不会重复启动
- *   - 项目里装了 NeteaseCloudMusicApi 就用本地的，没装则用 npx 拉取（首次会下载一次）
+ *   - 项目里装了 NeteaseCloudMusicApi 就用本地的，没装则用 bunx 拉取（首次会下载一次）
  *   - Ctrl+C 会一起关掉两个进程，不会留下孤儿进程
  */
 
@@ -96,9 +96,9 @@ function resolveApiCommand() {
 
   const spec = process.env.NETEASE_API_SPEC || "NeteaseCloudMusicApi@4";
   return {
-    command: isWindows ? "npx.cmd" : "npx",
-    args: ["--yes", spec],
-    note: "npx 版本（首次会自动下载）"
+    command: isWindows ? "bunx.exe" : "bunx",
+    args: ["--bun", spec],
+    note: "bunx 版本（首次会自动下载）"
   };
 }
 

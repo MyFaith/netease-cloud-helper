@@ -1,30 +1,29 @@
 # syntax=docker/dockerfile:1
 
 # ============================================================
-# 1. 构建前端静态文件
+# 1. 构建前端静态文件（Bun）
 # ============================================================
-FROM --platform=$BUILDPLATFORM node:22-alpine AS build
+FROM --platform=$BUILDPLATFORM oven/bun:1-alpine AS build
 WORKDIR /app
 
 # 国内网络默认走镜像源，需要官方源时：
 #   docker build --build-arg NPM_REGISTRY=https://registry.npmjs.org .
 ARG NPM_REGISTRY=https://registry.npmmirror.com
-RUN npm config set registry "$NPM_REGISTRY" --location=global
 
 # 依赖单独成层，改代码不用重装
-COPY package*.json ./
-RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+COPY package.json bun.lock* ./
+RUN bun install --registry "$NPM_REGISTRY"
 
 COPY index.html vite.config.js ./
 COPY public ./public
 COPY scripts ./scripts
 COPY src ./src
-RUN npm run build
+RUN bun run build
 
 # ============================================================
-# 2. 运行：一个进程同时提供页面、网易云接口和 musicdl 下载桥接
+# 2. 运行：一个 Bun 进程同时提供页面、网易云接口和 musicdl 下载桥接
 # ============================================================
-FROM node:22-slim AS runtime
+FROM oven/bun:1-slim AS runtime
 WORKDIR /app
 
 ARG NPM_REGISTRY=https://registry.npmmirror.com
@@ -42,19 +41,18 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* /root/.cache/pip
 
 # 接口服务随镜像一起装好，启动时由 server.mjs 挂到 /api/netease
-RUN npm config set registry "$NPM_REGISTRY" --location=global \
- && npm install --omit=dev --no-audit --no-fund --no-package-lock "NeteaseCloudMusicApi@${NETEASE_API_VERSION}" \
- && npm cache clean --force \
- && chown -R node:node /app
+RUN bun add --no-save --registry "$NPM_REGISTRY" "NeteaseCloudMusicApi@${NETEASE_API_VERSION}" \
+ && bun pm cache rm \
+ && chown -R bun:bun /app
 
-COPY --from=build --chown=node:node /app/dist ./dist
-COPY --chown=node:node server.mjs ./
-COPY --chown=node:node scripts/download_music.py scripts/musicdl-bridge.mjs scripts/task-manager.mjs ./scripts/
+COPY --from=build --chown=bun:bun /app/dist ./dist
+COPY --chown=bun:bun server.mjs ./
+COPY --chown=bun:bun scripts/download_music.py scripts/musicdl-bridge.mjs scripts/task-manager.mjs ./scripts/
 
-USER node
+USER bun
 EXPOSE 4000
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=15s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+  CMD bun -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
 
-CMD ["node", "server.mjs"]
+CMD ["bun", "server.mjs"]

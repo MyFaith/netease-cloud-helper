@@ -303,7 +303,7 @@ async function callNeteaseJson(url, options = {}) {
 }
 
 async function uploadToNetease(neteaseApiBase, filePath, fileName, cookie, signal) {
-  const blob = await openAsBlob(filePath);
+  const blob = typeof Bun !== "undefined" ? Bun.file(filePath) : await openAsBlob(filePath);
   const form = new FormData();
   form.append("songFile", blob, fileName);
   const url = `${neteaseApiBase}/cloud?cookie=${encodeURIComponent(cookie)}`;

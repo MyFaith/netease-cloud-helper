@@ -3,12 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "dev:web": "vite",
-    "dev:api": "node scripts/dev.mjs --api-only",
-    "start": "node server.mjs",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "bun scripts/dev.mjs",
+    "dev:web": "bunx --bun vite",
+    "dev:api": "bun scripts/dev.mjs --api-only",
+    "start": "bun server.mjs",
+    "build": "bunx --bun vite build",
+    "preview": "bunx --bun vite preview",
+    "test": "bun test"
   },
   "dependencies": {
     "@vicons/carbon": "^0.12.0",

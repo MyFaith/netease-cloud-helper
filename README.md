@@ -84,22 +84,22 @@ docker run -d --name NeteaseCloudHelper -p 4000:4000 myfaith/netease-cloud-helpe
 
 #### 正式运行
 ```bash
-npm ci
-npm run build
-npm start
+bun install
+bun run build
+bun start
 ```
-启动后访问 `http://localhost:4000`（可通过 `PORT=8080 npm start` 更换端口）。
+启动后访问 `http://localhost:4000`（可通过 `PORT=8080 bun start` 更换端口）。
 
 #### 本地调试运行
 ```bash
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 该命令会同时启动接口服务与本地页面；如需单独启动或指定端口，可使用以下命令：
 
 ```bash
-npm run dev:web              # 仅启动页面
-npm run dev:api              # 仅启动接口服务
-npm run dev -- --port 5199   # 指定页面端口
-npm run dev -- --api-port 3001  # 指定接口端口
+bun run dev:web              # 仅启动页面
+bun run dev:api              # 仅启动接口服务
+bun run dev -- --port 5199   # 指定页面端口
+bun run dev -- --api-port 3001  # 指定接口端口
 ```

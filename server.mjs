@@ -1,7 +1,7 @@
 /**
  * 生产环境入口：一个进程同时提供页面和接口
  *
- *   node server.mjs
+ *   bun server.mjs
  *
  * 做三件事：
  *   1. 把 NeteaseCloudMusicApi 挂到 /api/netease 下（不额外占端口）
@@ -57,7 +57,7 @@ const gzipCache = new Map();
 
 function compress(filePath, buffer) {
   if (gzipCache.has(filePath)) return gzipCache.get(filePath);
-  const result = gzipSync(buffer, { level: 6 });
+  const result = typeof Bun !== "undefined" ? Buffer.from(Bun.gzipSync(buffer, { level: 6 })) : gzipSync(buffer, { level: 6 });
   gzipCache.set(filePath, result);
   return result;
 }
@@ -109,7 +109,7 @@ function notFound(res) {
 
 async function main() {
   if (!existsSync(path.join(DIST, "index.html"))) {
-    console.error("找不到 dist/index.html，先执行构建：npm run build");
+    console.error("找不到 dist/index.html，先执行构建：bun run build");
     process.exit(1);
   }
 
@@ -118,7 +118,7 @@ async function main() {
   try {
     ({ serveNcmApi } = require("NeteaseCloudMusicApi"));
   } catch {
-    console.error("缺少接口服务模块 NeteaseCloudMusicApi，先装一次：npm i NeteaseCloudMusicApi");
+    console.error("缺少接口服务模块 NeteaseCloudMusicApi，先装一次：bun add NeteaseCloudMusicApi");
     process.exit(1);
   }
 
