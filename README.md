@@ -56,7 +56,7 @@
 内置运行所需的全部环境（含网页界面、网易云音乐服务及自动下载组件），无需额外配置，一条命令即可启动：
 
 ```bash
-docker run -d --name NeteaseCloudHelper -p 4000:4000 myfaith/netease-cloud-helper:latest
+docker run -d --name NeteaseCloudHelper -p 4000:4000 ghcr.io/myfaith/netease-cloud-helper:latest
 ```
 
 启动后在浏览器打开 `http://localhost:4000` 即可使用。
@@ -64,7 +64,7 @@ docker run -d --name NeteaseCloudHelper -p 4000:4000 myfaith/netease-cloud-helpe
 **常用调整：**
 - **更换访问端口**（例如改为 `8080`）：
   ```bash
-  docker run -d --name NeteaseCloudHelper -e PORT=8080 -p 8080:8080 myfaith/netease-cloud-helper:latest
+  docker run -d --name NeteaseCloudHelper -e PORT=8080 -p 8080:8080 ghcr.io/myfaith/netease-cloud-helper:latest
   ```
 - **自行构建镜像**：
   ```bash
