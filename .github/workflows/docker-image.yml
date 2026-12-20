@@ -63,5 +63,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             NPM_REGISTRY=https://registry.npmjs.org
+            PIP_INDEX_URL=https://pypi.org/simple/
           cache-from: type=gha
           cache-to: type=gha,mode=max
