@@ -8,14 +8,25 @@
 
 ## 界面预览
 
-### 个人音乐概览
-![个人音乐概览](docs/screenshots/overview.png)
+### 1. 无版权歌曲一键自动下载并关联
+筛选歌单中的无版权歌曲，一键发起批量检索、下载、上传与绑定，也可对单曲直接触发或手动关联。
 
-### 歌单管理与版权筛选
-![歌单管理与版权筛选](docs/screenshots/playlist.png)
+![无版权歌曲一键自动下载并关联](docs/screenshots/playlist-auto-download.png)
 
-### 云盘曲库与批量上传
-![云盘曲库与批量上传](docs/screenshots/cloud.png)
+### 2. 任务中心实时进度
+自动下载、上传与关联全流程后台执行，实时同步进度与格式，支持全部停止、单条取消、失败重试与清空已结束任务。
+
+![任务中心实时进度](docs/screenshots/task-center.png)
+
+### 3. 歌单歌曲关联云盘文件
+支持从现有云盘文件中选择绑定，也可直接上传本地文件并自动匹配，或一键自动下载并匹配。
+
+![歌单歌曲关联云盘文件](docs/screenshots/match-song-to-cloud.png)
+
+### 4. 云盘文件搜索匹配歌曲
+为待关联的云盘文件搜索网易云曲库中的对应歌曲，也支持直接输入歌曲编号精确绑定。
+
+![云盘文件搜索匹配歌曲](docs/screenshots/match-cloud-to-song.png)
 
 ---
 
