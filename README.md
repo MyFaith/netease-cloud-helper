@@ -173,4 +173,4 @@ git tag v1.2.3
 git push origin v1.2.3
 ```
 
-普通分支提交和 Pull Request 也会构建可执行程序并作为 Actions 产物上传，但不会发布 Release，也不会推送镜像。下载后可用 `sha256sum -c SHA256SUMS.txt` 校验文件完整性。
+Pull Request 也会构建可执行程序并作为 Actions 产物上传，但不会发布 Release，也不会推送镜像。普通分支推送不会自动触发构建，避免和版本标签重复运行；需要时可在 Actions 页面手动触发。下载后可用 `sha256sum -c SHA256SUMS.txt` 校验文件完整性。

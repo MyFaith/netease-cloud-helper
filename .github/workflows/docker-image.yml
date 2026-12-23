@@ -2,7 +2,6 @@ name: Build and Release
 
 on:
   push:
-    branches: ["master", "main"]
     tags: ["v*.*.*"]
   pull_request:
     branches: ["master", "main"]
@@ -120,6 +119,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pyinstaller musicdl
           bun install --frozen-lockfile
+
+      - name: Build bundled downloader
+        run: bun run build:downloader
 
       - name: Build standalone executable
         run: bun run build:standalone -- --target ${{ matrix.target }}
