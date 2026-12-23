@@ -34,6 +34,12 @@ function runBun(args, description) {
   if (result.status !== 0) fail(`${description}失败`);
 }
 
+function runCommand(command, args, description) {
+  const result = spawnSync(command, args, { cwd: ROOT, stdio: "inherit" });
+  if (result.error) fail(`${description}失败：${result.error.message}`);
+  if (result.status !== 0) fail(`${description}失败`);
+}
+
 function parseArgs(argv) {
   const options = { target: null, outfile: null, embedDownloader: true };
   for (let i = 0; i < argv.length; i++) {
@@ -165,6 +171,13 @@ function main() {
     ["build", ENTRY, "--compile", "--outfile", outfile, "--target", targetInfo.target],
     "生成可执行程序"
   );
+
+  if (targetInfo.platform === "darwin") {
+    if (process.platform !== "darwin") fail("macOS 可执行程序需要在 macOS 上构建并签名。");
+    console.log("正在为 macOS 可执行程序签名…");
+    runCommand("codesign", ["--force", "--sign", "-", outfile], "签名可执行程序");
+    runCommand("codesign", ["--verify", "--strict", "--verbose=2", outfile], "校验可执行程序签名");
+  }
 
   const size = statSync(outfile).size / 1024 / 1024;
   console.log("");

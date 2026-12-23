@@ -66,7 +66,13 @@
 运行后会**自动打开浏览器**，同时在窗口里显示本机访问地址和局域网访问地址，同一网络下的手机或电脑也能用局域网地址打开。关闭窗口或按 `Ctrl+C` 即可停止服务。
 
 - **Windows**：直接双击 exe。首次打开如出现“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”即可。
-- **macOS**：首次运行前在终端执行一次 `chmod +x netease-cloud-helper-macos-arm64`，再双击或在终端运行；如提示无法验证开发者，在“系统设置 → 隐私与安全性”里点“仍要打开”，或执行 `xattr -d com.apple.quarantine netease-cloud-helper-macos-arm64`。
+- **macOS**：打开“终端”，进入下载目录（通常是 `cd ~/Downloads`），根据芯片执行下面的命令（Apple 芯片用 `netease-cloud-helper-macos-arm64`，Intel 芯片用 `netease-cloud-helper-macos-x64`）：
+  ```bash
+  chmod +x netease-cloud-helper-macos-arm64
+  xattr -d com.apple.quarantine netease-cloud-helper-macos-arm64
+  ./netease-cloud-helper-macos-arm64
+  ```
+  如果双击时提示“已损坏，无法打开”，这是因为文件经过浏览器下载后被系统加上了隔离标记，并不是文件真的损坏；按上面的命令去掉隔离标记即可正常运行。程序暂未经过 Apple 公证，所以从网上下载后都需要先执行一次 `xattr -d com.apple.quarantine 文件名`。
 - **Linux**：先执行 `chmod +x netease-cloud-helper-linux-x64`，再运行 `./netease-cloud-helper-linux-x64`。
 - 部分音源转换音频时可能需要系统已安装 `ffmpeg`。
 
