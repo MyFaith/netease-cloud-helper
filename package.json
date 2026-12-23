@@ -8,12 +8,17 @@
     "dev:api": "bun scripts/dev.mjs --api-only",
     "start": "bun server.mjs",
     "build": "bunx --bun vite build",
+    "generate:ncm": "bun scripts/generate-ncm-modules.mjs",
+    "build:downloader": "bun scripts/build-downloader.mjs",
+    "build:standalone": "bun scripts/build-standalone.mjs",
+    "build:release": "bun run build:downloader && bun run build:standalone",
     "preview": "bunx --bun vite preview",
     "test": "bun test"
   },
   "dependencies": {
     "@vicons/carbon": "^0.12.0",
     "@vicons/ionicons5": "^0.12.0",
+    "NeteaseCloudMusicApi": "4.34.1",
     "axios": "^1.5.0",
     "dayjs": "^1.11.9",
     "pinia": "^2.1.6",

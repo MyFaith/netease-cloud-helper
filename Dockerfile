@@ -18,7 +18,7 @@ COPY index.html vite.config.js ./
 COPY public ./public
 COPY scripts ./scripts
 COPY src ./src
-RUN bun run build
+RUN bun run build && bun run generate:ncm
 
 # ============================================================
 # 2. 运行：一个 Bun 进程同时提供页面、网易云接口和 musicdl 下载桥接
@@ -28,10 +28,9 @@ WORKDIR /app
 
 ARG NPM_REGISTRY=https://registry.npmmirror.com
 ARG PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/
-ARG NETEASE_API_VERSION=4.34.1
-
 ENV NODE_ENV=production \
     PORT=4000 \
+    AUTO_OPEN=false \
     PYTHON_BIN=python3
 
 # 安装 Python 与 musicdl（Debian slim 可直接复用 manylinux 预编译轮子，安装后移除 pip 减小体积）
@@ -43,13 +42,15 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* /root/.cache/pip
 
 # 接口服务随镜像一起装好，启动时由 server.mjs 挂到 /api/netease
-RUN bun add --no-save --registry "$NPM_REGISTRY" "NeteaseCloudMusicApi@${NETEASE_API_VERSION}" \
+COPY package.json bun.lock ./
+RUN bun install --production --frozen-lockfile --registry "$NPM_REGISTRY" \
  && bun pm cache rm \
  && chown -R bun:bun /app
 
 COPY --from=build --chown=bun:bun /app/dist ./dist
+COPY --from=build --chown=bun:bun /app/scripts/ncm-modules.generated.mjs ./scripts/
 COPY --chown=bun:bun server.mjs ./
-COPY --chown=bun:bun scripts/download_music.py scripts/musicdl-bridge.mjs scripts/task-manager.mjs ./scripts/
+COPY --chown=bun:bun scripts/download_music.py scripts/downloader-command.mjs scripts/musicdl-bridge.mjs scripts/task-manager.mjs ./scripts/
 
 USER bun
 EXPOSE 4000

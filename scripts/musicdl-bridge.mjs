@@ -3,11 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createReadStream, existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url));
-const DOWNLOAD_SCRIPT = path.join(SCRIPTS_DIR, "download_music.py");
-const PYTHON_BIN = process.env.PYTHON_BIN || "python3";
+import { buildDownloaderCommand, checkDownloaderHealth } from "./downloader-command.mjs";
 
 const jobs = new Map();
 const JOB_TTL_MS = 10 * 60 * 1000;
@@ -47,20 +43,7 @@ function readJsonBody(req, maxBytes = 64 * 1024) {
 }
 
 function checkHealth() {
-  return new Promise((resolve) => {
-    const child = spawn(PYTHON_BIN, ["-c", "import musicdl; print(getattr(musicdl, '__version__', 'ok'))"], {
-      stdio: ["ignore", "pipe", "pipe"]
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (d) => (stdout += d));
-    child.stderr.on("data", (d) => (stderr += d));
-    child.on("error", (err) => resolve({ ok: false, error: err.message }));
-    child.on("close", (code) => {
-      if (code === 0) resolve({ ok: true, version: stdout.trim() });
-      else resolve({ ok: false, error: stderr.trim() || `python exited with ${code}` });
-    });
-  });
+  return checkDownloaderHealth();
 }
 
 function cleanupJob(jobId) {
@@ -99,8 +82,7 @@ function broadcastJobEvent(job, eventName, payload) {
 function startDownloadJob({ title, artist, duration }) {
   const jobId = randomUUID();
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "musicdl-"));
-  const args = [
-    DOWNLOAD_SCRIPT,
+  const { command, args } = buildDownloaderCommand([
     "--title",
     String(title || ""),
     "--artist",
@@ -109,9 +91,15 @@ function startDownloadJob({ title, artist, duration }) {
     String(Number(duration) || 0),
     "--outdir",
     tmpDir
-  ];
+  ]);
 
-  const child = spawn(PYTHON_BIN, args, { stdio: ["ignore", "pipe", "pipe"] });
+  let child;
+  try {
+    child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
+  } catch (err) {
+    rmSync(tmpDir, { recursive: true, force: true });
+    return { error: `下载功能暂时不可用：${err.message}` };
+  }
   const job = {
     id: jobId,
     status: "running",
@@ -162,7 +150,7 @@ function startDownloadJob({ title, artist, duration }) {
   child.on("error", (err) => {
     if (job.status !== "running") return;
     job.status = "failed";
-    job.error = `无法启动 Python 下载器：${err.message}`;
+    job.error = `下载功能暂时不可用：${err.message}`;
     broadcastJobEvent(job, "failed", { error: job.error });
   });
 
@@ -266,6 +254,10 @@ export async function handleMusicdlRequest(req, res) {
         return true;
       }
       const job = startDownloadJob({ title, artist, duration });
+      if (job.error) {
+        sendJson(res, 503, { ok: false, error: job.error });
+        return true;
+      }
       sendJson(res, 201, { ok: true, jobId: job.id });
     } catch (error) {
       sendJson(res, 400, { ok: false, error: error.message || "创建任务失败" });

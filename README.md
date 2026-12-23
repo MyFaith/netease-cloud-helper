@@ -51,7 +51,33 @@
 
 ## 快速开始
 
-### 方式一：Docker 一键运行（推荐）
+### 方式一：下载可执行文件（推荐）
+
+前往 [Releases](https://github.com/MyFaith/netease-cloud-helper/releases/latest) 下载对应系统的文件，双击或运行即可，不用安装运行环境：
+
+| 系统 | 下载文件 |
+| --- | --- |
+| Windows（64 位） | `netease-cloud-helper-windows-x64.exe` |
+| macOS（Apple 芯片） | `netease-cloud-helper-macos-arm64` |
+| macOS（Intel 芯片） | `netease-cloud-helper-macos-x64` |
+| Linux（64 位） | `netease-cloud-helper-linux-x64` |
+| Linux（ARM64） | `netease-cloud-helper-linux-arm64` |
+
+运行后会**自动打开浏览器**，同时在窗口里显示本机访问地址和局域网访问地址，同一网络下的手机或电脑也能用局域网地址打开。关闭窗口或按 `Ctrl+C` 即可停止服务。
+
+- **Windows**：直接双击 exe。首次打开如出现“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”即可。
+- **macOS**：首次运行前在终端执行一次 `chmod +x netease-cloud-helper-macos-arm64`，再双击或在终端运行；如提示无法验证开发者，在“系统设置 → 隐私与安全性”里点“仍要打开”，或执行 `xattr -d com.apple.quarantine netease-cloud-helper-macos-arm64`。
+- **Linux**：先执行 `chmod +x netease-cloud-helper-linux-x64`，再运行 `./netease-cloud-helper-linux-x64`。
+- 部分音源转换音频时可能需要系统已安装 `ffmpeg`。
+
+**常用调整（Windows 可在“系统属性 → 环境变量”里设置，macOS / Linux 在命令前加 `环境变量=值`）：**
+- 更换端口：`PORT=8080`（默认 4000）。
+- 不想自动打开浏览器：`AUTO_OPEN=false`，或在命令后加 `--no-open`。
+- 任务记录和临时下载组件保存在各自系统的用户数据目录中（Windows 为 `%APPDATA%\netease-cloud-helper`，macOS 为 `~/Library/Application Support/netease-cloud-helper`，Linux 为 `~/.local/share/netease-cloud-helper`），删除该目录即可彻底清理。
+
+---
+
+### 方式二：Docker 一键运行
 
 内置运行所需的全部环境（含网页界面、网易云音乐服务及自动下载组件），无需额外配置，一条命令即可启动：
 
@@ -78,9 +104,9 @@ docker run -d --name NeteaseCloudHelper -p 4000:4000 ghcr.io/myfaith/netease-clo
 
 ---
 
-### 方式二：本地直接运行
+### 方式三：本地直接运行
 
-> 如需在本地运行环境中使用「自动下载并关联」功能，请确保本机已安装 **Python 3**、**ffmpeg** 以及 `musicdl`（`pip3 install musicdl`）；如使用上方 Docker 镜像则已全部内置，可直接使用。
+> 如需在本地运行环境中使用「自动下载并关联」功能，请确保本机已安装 **Python 3**、**ffmpeg** 以及 `musicdl`（`pip3 install musicdl`）；如使用上方可执行文件或 Docker 镜像则已内置下载组件，无需配置 Python。
 
 #### 正式运行
 ```bash
@@ -88,7 +114,7 @@ bun install
 bun run build
 bun start
 ```
-启动后访问 `http://localhost:4000`（可通过 `PORT=8080 bun start` 更换端口）。
+启动后会自动打开浏览器，并在窗口里显示访问地址（默认 `http://localhost:4000`，可通过 `PORT=8080 bun start` 更换端口）。
 
 #### 本地调试运行
 ```bash
@@ -103,3 +129,48 @@ bun run dev:api              # 仅启动接口服务
 bun run dev -- --port 5199   # 指定页面端口
 bun run dev -- --api-port 3001  # 指定接口端口
 ```
+
+---
+
+## 自行构建可执行文件
+
+在对应系统上准备好 [Bun](https://bun.sh)、Python 3，并安装构建依赖：
+
+```bash
+python3 -m pip install musicdl pyinstaller
+bun install
+```
+
+然后一条命令完成打包：
+
+```bash
+bun run build:release
+```
+
+产物位于 `release/` 目录，文件名形如 `netease-cloud-helper-macos-arm64`、`netease-cloud-helper-linux-x64`、`netease-cloud-helper-windows-x64.exe`。其中已包含网页、接口服务和音乐下载组件，复制到同系统的其他电脑即可直接运行。
+
+也可以分开执行：
+
+```bash
+bun run build:downloader   # 把下载器打包成独立程序（需先装好 musicdl、pyinstaller）
+bun run build:standalone   # 生成单文件可执行程序
+```
+
+`bun run build:standalone -- --target bun-windows-x64` 可指定目标平台（支持 `bun-windows-x64`、`bun-linux-x64`、`bun-linux-arm64`、`bun-darwin-x64`、`bun-darwin-arm64`），但内置下载组件必须与目标平台一致，跨平台构建建议交给下方自动发布流程。若暂时不需要内置下载组件，可加 `-- --no-bundled-downloader`，成品体积更小，但运行电脑需自行安装 Python 3 和 `musicdl`。
+
+---
+
+## 发布版本
+
+推送形如 `v1.2.3` 的标签后，GitHub Actions 会自动：
+
+1. 构建并推送多架构 Docker 镜像到 GHCR；
+2. 在 Windows、Linux（x64 / ARM64）、macOS（Intel / Apple 芯片）上分别构建单文件可执行程序；
+3. 创建一个 GitHub Release，附上五个可执行文件和 `SHA256SUMS.txt` 校验文件。
+
+```bash
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+普通分支提交和 Pull Request 也会构建可执行程序并作为 Actions 产物上传，但不会发布 Release，也不会推送镜像。下载后可用 `sha256sum -c SHA256SUMS.txt` 校验文件完整性。

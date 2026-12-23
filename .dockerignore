@@ -16,3 +16,6 @@ README.md
 LICENSE
 pnpm-lock.yaml
 .data
+.build
+release
+scripts/.generated

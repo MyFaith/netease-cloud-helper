@@ -27,3 +27,9 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# 单文件打包产物
+.build
+release
+scripts/.generated
+*.bun-build

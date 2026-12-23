@@ -13,11 +13,10 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildDownloaderCommand } from "./downloader-command.mjs";
 
 const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPTS_DIR, "..");
-const DOWNLOAD_SCRIPT = path.join(SCRIPTS_DIR, "download_music.py");
-const PYTHON_BIN = process.env.PYTHON_BIN || "python3";
 const DATA_DIR = process.env.TASK_DATA_DIR || path.join(ROOT, ".data");
 const TASKS_FILE = path.join(DATA_DIR, "tasks.json");
 const MAX_STORED_TASKS = 200;
@@ -172,9 +171,7 @@ function extFromName(name = "") {
 
 function runPythonDownload({ title, artist, duration, outdir }, signal, onProgress) {
   return new Promise((resolve, reject) => {
-    const args = [
-      "-u",
-      DOWNLOAD_SCRIPT,
+    const { command, args } = buildDownloaderCommand([
       "--title",
       String(title || ""),
       "--artist",
@@ -183,9 +180,9 @@ function runPythonDownload({ title, artist, duration, outdir }, signal, onProgre
       String(Number(duration) || 0),
       "--outdir",
       outdir
-    ];
+    ]);
 
-    const child = spawn(PYTHON_BIN, args, { stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
     let timedOutReason = "";
     let totalTimer = null;
     let searchStallTimer = null;
@@ -257,7 +254,7 @@ function runPythonDownload({ title, artist, duration, outdir }, signal, onProgre
     child.on("error", (err) => {
       clearTimers();
       signal?.removeEventListener("abort", onAbort);
-      reject(new Error(`无法启动 Python 下载器：${err.message}`));
+      reject(new Error(`下载功能暂时不可用：${err.message}`));
     });
 
     child.on("close", (code, signalName) => {
