@@ -189,18 +189,3 @@ bun run build:standalone   # 生成单文件可执行程序
 `bun run build:standalone -- --target bun-windows-x64` 可指定目标平台（支持 `bun-windows-x64`、`bun-linux-x64`、`bun-linux-arm64`、`bun-darwin-x64`、`bun-darwin-arm64`），但内置下载组件必须与目标平台一致，跨平台构建建议交给下方自动发布流程。若暂时不需要内置下载组件，可加 `-- --no-bundled-downloader`，成品体积更小，但运行电脑需自行安装 Python 3 和 `musicdl`。
 
 ---
-
-## 发布版本
-
-推送形如 `v1.2.3` 的标签后，GitHub Actions 会自动：
-
-1. 构建并推送多架构 Docker 镜像到 GHCR；
-2. 在 Windows、Linux（x64 / ARM64）、macOS（Intel / Apple 芯片）上分别构建单文件可执行程序；
-3. 创建一个 GitHub Release，附上五个可执行文件和 `SHA256SUMS.txt` 校验文件。
-
-```bash
-git tag v1.2.3
-git push origin v1.2.3
-```
-
-Pull Request 也会构建可执行程序并作为 Actions 产物上传，但不会发布 Release，也不会推送镜像。普通分支推送不会自动触发构建，避免和版本标签重复运行；需要时可在 Actions 页面手动触发，在 `release_tag` 中填写已有版本标签（例如 `v1.0.1`）可把本次构建的五个成品重新发布到对应 Release，留空则只构建。下载后可用 `sha256sum -c SHA256SUMS.txt` 校验文件完整性。
