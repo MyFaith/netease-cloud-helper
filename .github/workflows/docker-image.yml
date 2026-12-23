@@ -154,6 +154,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: artifacts
+          pattern: netease-cloud-helper-*
           merge-multiple: true
 
       - name: Generate checksums
