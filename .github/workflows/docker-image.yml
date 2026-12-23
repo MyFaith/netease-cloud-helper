@@ -162,8 +162,25 @@ jobs:
           pattern: netease-cloud-helper-*
           merge-multiple: true
 
-      - name: Generate checksums
+      - name: Package executables
         working-directory: artifacts
+        shell: bash
+        run: |
+          mkdir -p packaged
+          for f in netease-cloud-helper-windows-*.exe; do
+            [ -f "$f" ] || continue
+            base="${f%.exe}"
+            zip -9 "packaged/${base}.zip" "$f"
+          done
+          for f in netease-cloud-helper-linux-* netease-cloud-helper-macos-*; do
+            [ -f "$f" ] || continue
+            chmod +x "$f"
+            tar -czf "packaged/${f}.tar.gz" "$f"
+          done
+          ls -lh packaged
+
+      - name: Generate checksums
+        working-directory: artifacts/packaged
         run: |
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -173,7 +190,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.release_tag) || github.ref_name }}
-        working-directory: artifacts
+        working-directory: artifacts/packaged
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "$TAG" --generate-notes

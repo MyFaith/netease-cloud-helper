@@ -77,15 +77,15 @@
 
 ### 方式一：下载可执行文件（推荐）
 
-前往 [Releases](https://github.com/MyFaith/netease-cloud-helper/releases/latest) 下载对应系统的文件，双击或运行即可，不用安装运行环境：
+前往 [Releases](https://github.com/MyFaith/netease-cloud-helper/releases/latest) 下载对应系统的压缩包，解压后直接运行即可，不用安装运行环境（macOS / Linux 压缩包已保留可执行权限）：
 
 | 系统 | 下载文件 |
 | --- | --- |
-| Windows（64 位） | `netease-cloud-helper-windows-x64.exe` |
-| macOS（Apple 芯片） | `netease-cloud-helper-macos-arm64` |
-| macOS（Intel 芯片） | `netease-cloud-helper-macos-x64` |
-| Linux（64 位） | `netease-cloud-helper-linux-x64` |
-| Linux（ARM64） | `netease-cloud-helper-linux-arm64` |
+| Windows（64 位） | `netease-cloud-helper-windows-x64.zip` |
+| macOS（Apple 芯片） | `netease-cloud-helper-macos-arm64.tar.gz` |
+| macOS（Intel 芯片） | `netease-cloud-helper-macos-x64.tar.gz` |
+| Linux（64 位） | `netease-cloud-helper-linux-x64.tar.gz` |
+| Linux（ARM64） | `netease-cloud-helper-linux-arm64.tar.gz` |
 
 运行后会**自动打开浏览器**，同时在窗口里显示本机访问地址和局域网访问地址，同一网络下的手机或电脑也能用局域网地址打开。关闭窗口或按 `Ctrl+C` 即可停止服务。
 
