@@ -6,6 +6,19 @@
 
 ---
 
+## 界面预览
+
+### 个人音乐概览
+![个人音乐概览](docs/screenshots/overview.png)
+
+### 歌单管理与版权筛选
+![歌单管理与版权筛选](docs/screenshots/playlist.png)
+
+### 云盘曲库与批量上传
+![云盘曲库与批量上传](docs/screenshots/cloud.png)
+
+---
+
 ## 功能介绍
 
 ### 1. 全新界面与双色主题
