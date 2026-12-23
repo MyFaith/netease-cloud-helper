@@ -179,4 +179,4 @@ git tag v1.2.3
 git push origin v1.2.3
 ```
 
-Pull Request 也会构建可执行程序并作为 Actions 产物上传，但不会发布 Release，也不会推送镜像。普通分支推送不会自动触发构建，避免和版本标签重复运行；需要时可在 Actions 页面手动触发。下载后可用 `sha256sum -c SHA256SUMS.txt` 校验文件完整性。
+Pull Request 也会构建可执行程序并作为 Actions 产物上传，但不会发布 Release，也不会推送镜像。普通分支推送不会自动触发构建，避免和版本标签重复运行；需要时可在 Actions 页面手动触发，在 `release_tag` 中填写已有版本标签（例如 `v1.0.1`）可把本次构建的五个成品重新发布到对应 Release，留空则只构建。下载后可用 `sha256sum -c SHA256SUMS.txt` 校验文件完整性。
