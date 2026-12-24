@@ -6,6 +6,24 @@
 
 ---
 
+## 宣传视频
+
+### 1. 功能实演版（30 秒 · 1080P）
+完整演示「筛选无版权歌曲 → 一键自动下载并关联 → 任务中心实时同步 → 双向精准匹配 → 深浅主题切换与空间清理」全流程。
+
+[![观看宣传视频：功能实演版](docs/videos/promo-ui-walkthrough-cover.jpg)](docs/videos/promo-ui-walkthrough.mp4)
+
+> 点击上方封面图即可查看视频，或直接下载 [promo-ui-walkthrough.mp4](https://github.com/MyFaith/netease-cloud-helper/raw/master/docs/videos/promo-ui-walkthrough.mp4)（5.0 MB）。
+
+### 2. 故事叙事版（30 秒 · 1080P）
+以一首变灰的《晴天》为主角，展示它从无版权无法播放，到自动检索、无损下载、上传云盘并重新点亮整张歌单的全过程。
+
+[![观看宣传视频：故事叙事版](docs/videos/promo-song-revival-cover.jpg)](docs/videos/promo-song-revival.mp4)
+
+> 点击上方封面图即可查看视频，或直接下载 [promo-song-revival.mp4](https://github.com/MyFaith/netease-cloud-helper/raw/master/docs/videos/promo-song-revival.mp4)（9.1 MB）。
+
+---
+
 ## 界面预览
 
 ### 1. 无版权歌曲一键自动下载并关联
